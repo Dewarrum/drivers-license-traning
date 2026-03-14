@@ -1,3 +1,7 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { cache } from "react";
+
 export type Answer = {
   index: number;
   label: string;
@@ -14,8 +18,7 @@ export type Question = {
 
 export type HomePageData = {
   totalQuestions: number;
-  sampleQuestion: Question;
-  sampleImagePath: string;
+  firstQuestionNumber: number;
 };
 
 export type LearningPageData = {
@@ -28,28 +31,38 @@ export type LearningPageData = {
   correctAnswerCount: number;
 };
 
-const dataPath = Bun.resolveSync("../drivers-license-exam-questions.images.json", import.meta.dir);
-const questions = (await Bun.file(dataPath).json()) as Question[];
+const dataPath = path.join(process.cwd(), "drivers-license-exam-questions.images.json");
 
-if (!Array.isArray(questions) || questions.length === 0) {
-  throw new Error("Question dataset is missing or empty.");
+const getQuestions = cache(async () => {
+  const raw = await readFile(dataPath, "utf8");
+  const questions = JSON.parse(raw) as Question[];
+
+  if (!Array.isArray(questions) || questions.length === 0) {
+    throw new Error("Question dataset is missing or empty.");
+  }
+
+  return {
+    questions,
+    questionIndexByNumber: new Map(questions.map((question, index) => [question.question_number, index]))
+  };
+});
+
+export async function getHomePageData(): Promise<HomePageData> {
+  const { questions } = await getQuestions();
+
+  return {
+    totalQuestions: questions.length,
+    firstQuestionNumber: questions[0].question_number
+  };
 }
 
-const sampleQuestion = questions[0];
-const sampleImagePath = `/resources/question_${sampleQuestion.question_number}.png`;
-const questionIndexByNumber = new Map(questions.map((question, index) => [question.question_number, index]));
-
-export const homePageData: HomePageData = {
-  totalQuestions: questions.length,
-  sampleQuestion,
-  sampleImagePath
-};
-
-export function getFirstQuestionNumber() {
+export async function getFirstQuestionNumber() {
+  const { questions } = await getQuestions();
   return questions[0].question_number;
 }
 
-export function getLearningPageData(questionNumber: number): LearningPageData | null {
+export async function getLearningPageData(questionNumber: number): Promise<LearningPageData | null> {
+  const { questions, questionIndexByNumber } = await getQuestions();
   const index = questionIndexByNumber.get(questionNumber);
 
   if (index === undefined) {
