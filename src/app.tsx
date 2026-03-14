@@ -26,11 +26,6 @@ function Document({ title, description, children }: { title: string; description
         <link rel="stylesheet" href="/styles.css" />
       </head>
       <body>
-        <div className="ambient-background">
-          <div className="glow glow-1"></div>
-          <div className="glow glow-2"></div>
-          <div className="glow glow-3"></div>
-        </div>
         <div className="app-container">
           {children}
         </div>
@@ -56,14 +51,7 @@ function HomePage({ data }: { data: HomePageData }) {
         <div className="glass-panel quick-start">
           <p className="stats">{data.totalQuestions} Questions. 1 Straight Route.</p>
           <form action="/learning" method="get" className="start-form">
-            <input 
-              name="question" 
-              type="number" 
-              defaultValue={data.sampleQuestion.question_number} 
-              placeholder="Question #" 
-              className="glass-input"
-            />
-            <button type="submit" className="btn-primary" style={{ flexShrink: 0 }}>Ignite Route</button>
+            <button type="submit" className="btn-primary start-button">Start Learning</button>
           </form>
         </div>
       </main>
