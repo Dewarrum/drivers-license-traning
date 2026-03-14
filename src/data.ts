@@ -13,6 +13,7 @@ export type Question = {
   question: string;
   answers: Answer[];
   correct_answers: number[];
+  correct_answer_texts: string[];
   correct_explanation?: string;
 };
 
@@ -29,9 +30,13 @@ export type LearningPageData = {
   previousQuestionNumber: number | null;
   nextQuestionNumber: number | null;
   correctAnswerCount: number;
+  correctAnswerTexts: Record<number, string>;
 };
 
 const dataPath = path.join(process.cwd(), "drivers-license-exam-questions.images.json");
+function normalizeCorrectAnswerText(answerText: string) {
+  return answerText.replace(/class="highligh"/gi, 'class="answer-memory-highlight"');
+}
 
 const getQuestions = cache(async () => {
   const raw = await readFile(dataPath, "utf8");
@@ -72,6 +77,12 @@ export async function getLearningPageData(questionNumber: number): Promise<Learn
   const question = questions[index];
   const previousQuestionNumber = index > 0 ? questions[index - 1].question_number : null;
   const nextQuestionNumber = index < questions.length - 1 ? questions[index + 1].question_number : null;
+  const correctAnswerTexts = Object.fromEntries(
+    question.correct_answers.map((answerIndex, answerPosition) => [
+      answerIndex,
+      normalizeCorrectAnswerText(question.correct_answer_texts[answerPosition] ?? "")
+    ])
+  );
 
   return {
     totalQuestions: questions.length,
@@ -80,6 +91,7 @@ export async function getLearningPageData(questionNumber: number): Promise<Learn
     imagePath: `/resources/question_${question.question_number}.png`,
     previousQuestionNumber,
     nextQuestionNumber,
-    correctAnswerCount: question.correct_answers.length
+    correctAnswerCount: question.correct_answers.length,
+    correctAnswerTexts
   };
 }

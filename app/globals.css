@@ -447,23 +447,13 @@ button {
   line-height: 1.5;
 }
 
-.correct-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  width: fit-content;
-  padding: 0.3rem 0.55rem;
-  border-radius: 6px;
+.answer-memory-highlight {
+  display: inline;
+  padding: 0.08rem 0.28rem;
+  border-radius: 4px;
   background: #dcfce7;
   color: var(--success-text);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.correct-badge svg {
-  flex-shrink: 0;
+  font-weight: 800;
 }
 
 .navigation-controls {

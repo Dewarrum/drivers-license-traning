@@ -34,7 +34,15 @@ export function HomePage({ data }: { data: HomePageData }) {
 }
 
 export function LearningPage({ data }: { data: LearningPageData }) {
-  const { question, imagePath, position, totalQuestions, previousQuestionNumber, nextQuestionNumber } = data;
+  const {
+    question,
+    imagePath,
+    position,
+    totalQuestions,
+    previousQuestionNumber,
+    nextQuestionNumber,
+    correctAnswerTexts
+  } = data;
   const progressPercent = ((position / totalQuestions) * 100).toFixed(1);
 
   return (
@@ -79,6 +87,7 @@ export function LearningPage({ data }: { data: LearningPageData }) {
           <div className="answers-list">
             {question.answers.map((answer) => {
               const isCorrect = question.correct_answers.includes(answer.index);
+              const highlightedAnswerText = correctAnswerTexts[answer.index];
 
               return (
                 <div
@@ -87,27 +96,10 @@ export function LearningPage({ data }: { data: LearningPageData }) {
                 >
                   <div className="answer-label">{answer.label}</div>
                   <div className="answer-content">
-                    <p>{answer.text}</p>
-                    {isCorrect && (
-                      <span className="correct-badge">
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M10 3L4.5 8.5L2 6"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                        Correct Answer
-                      </span>
+                    {isCorrect && highlightedAnswerText ? (
+                      <p dangerouslySetInnerHTML={{ __html: highlightedAnswerText }} />
+                    ) : (
+                      <p>{answer.text}</p>
                     )}
                   </div>
                 </div>
