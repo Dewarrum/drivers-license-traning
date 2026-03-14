@@ -34,11 +34,23 @@ export type LearningPageData = {
 };
 
 const dataPath = path.join(process.cwd(), "drivers-license-exam-questions.images.json");
+
 function normalizeCorrectAnswerText(answerText: string) {
   return answerText.replace(
     /class="highligh"/gi,
     'class="rounded bg-emerald-100 px-1 py-px font-semibold text-emerald-900"'
   );
+}
+
+function shuffleArray<T>(items: T[]) {
+  const shuffledItems = [...items];
+
+  for (let index = shuffledItems.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [shuffledItems[index], shuffledItems[randomIndex]] = [shuffledItems[randomIndex], shuffledItems[index]];
+  }
+
+  return shuffledItems;
 }
 
 const getQuestions = cache(async () => {
@@ -96,5 +108,21 @@ export async function getLearningPageData(questionNumber: number): Promise<Learn
     nextQuestionNumber,
     correctAnswerCount: question.correct_answers.length,
     correctAnswerTexts
+  };
+}
+
+export async function getExamPageData(questionNumber: number): Promise<LearningPageData | null> {
+  const pageData = await getLearningPageData(questionNumber);
+
+  if (!pageData) {
+    return null;
+  }
+
+  return {
+    ...pageData,
+    question: {
+      ...pageData.question,
+      answers: shuffleArray(pageData.question.answers)
+    }
   };
 }
