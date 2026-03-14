@@ -12,34 +12,7 @@ type AppProps = {
       };
 };
 
-const studyAreas = [
-  {
-    title: "Traffic signs and lane choices",
-    description: "Review the patterns that appear most often on the written test, with visual prompts that stay close to the source material."
-  },
-  {
-    title: "Hazard awareness",
-    description: "Work through intersection, parking, and right-of-way questions that depend on reading the full road situation."
-  },
-  {
-    title: "Learning mode",
-    description: "Move through the full question set in order and see the correct choices immediately on each screen."
-  }
-];
-
-const studyFlow = [
-  "Read one illustrated question at a time.",
-  "See the correct answers immediately.",
-  "Move through the full set with previous and next."
-];
-
-type DocumentProps = {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-};
-
-function Document({ title, description, children }: DocumentProps) {
+function Document({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
@@ -47,226 +20,139 @@ function Document({ title, description, children }: DocumentProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={description} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/styles.css" />
       </head>
-      <body>{children}</body>
+      <body>
+        <div className="ambient-background">
+          <div className="glow glow-1"></div>
+          <div className="glow glow-2"></div>
+          <div className="glow glow-3"></div>
+        </div>
+        <div className="app-container">
+          {children}
+        </div>
+      </body>
     </html>
   );
 }
 
-function SiteHeader() {
-  return (
-    <header className="site-header">
-      <div className="brand-block">
-        <a className="brand" href="/">
-          Road Ready
-        </a>
-        <p className="brand-copy">Driver&apos;s license exam practice with real image-based questions.</p>
-      </div>
-      <nav className="site-nav" aria-label="Primary">
-        <a href="/">Home</a>
-        <a href="/learning">Learning mode</a>
-      </nav>
-    </header>
-  );
-}
-
-function QuestionPreview({ question, imagePath, showCorrectAnswers }: { question: Question; imagePath: string; showCorrectAnswers: boolean }) {
-  return (
-    <>
-      <img className="question-image" src={imagePath} alt={`Road scenario for question ${question.question_number}`} />
-      <div className="question-copy">
-        <p className="question-text">{question.question}</p>
-        <ol className={`answer-list${showCorrectAnswers ? " learning-answer-list" : ""}`}>
-          {question.answers.map((answer) => {
-            const isCorrect = question.correct_answers.includes(answer.index);
-
-            return (
-              <li className={isCorrect && showCorrectAnswers ? "is-correct" : undefined} key={answer.index}>
-                <span>{answer.label}</span>
-                <div className="answer-body">
-                  <p>{answer.text}</p>
-                  {isCorrect && showCorrectAnswers ? <p className="answer-note">Correct answer</p> : null}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </>
-  );
-}
-
 function HomePage({ data }: { data: HomePageData }) {
-  const { sampleQuestion, sampleImagePath, totalQuestions } = data;
-
   return (
-    <div className="page-shell">
-      <SiteHeader />
-
-      <main className="content">
-        <section className="intro-grid" id="overview">
-          <div className="intro-copy">
-            <h1>Prepare for the written exam with cleaner practice sessions.</h1>
-            <p>
-              Study the rules, signs, and road situations that matter most. Learning mode now lets you move through the
-              full question bank with correct answers shown in context.
-            </p>
-            <div className="actions">
-              <a className="button button-primary" href="/learning">
-                Start learning mode
-              </a>
-              <a className="button button-secondary" href="#practice-preview">
-                See a sample question
-              </a>
-            </div>
-            <dl className="summary-strip">
-              <div>
-                <dt>Questions loaded</dt>
-                <dd>{totalQuestions}</dd>
-              </div>
-              <div>
-                <dt>Format</dt>
-                <dd>Image-based scenarios</dd>
-              </div>
-              <div>
-                <dt>Current mode</dt>
-                <dd>Guided review</dd>
-              </div>
-            </dl>
-          </div>
-
-          <aside className="preview-panel" id="practice-preview">
-            <div className="preview-panel-header">
-              <h2>Practice preview</h2>
-              <p>Question {sampleQuestion.question_number}</p>
-            </div>
-            <QuestionPreview imagePath={sampleImagePath} question={sampleQuestion} showCorrectAnswers={false} />
-          </aside>
-        </section>
-
-        <section className="section-block">
-          <div className="section-heading">
-            <h2>What the app supports now</h2>
-            <p>The first pass focuses on the study surfaces that make the question bank easier to use.</p>
-          </div>
-          <div className="card-grid">
-            {studyAreas.map((area) => (
-              <article className="info-card" key={area.title}>
-                <h3>{area.title}</h3>
-                <p>{area.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="section-block study-plan" id="study-plan">
-          <div className="section-heading">
-            <h2>A simple study loop</h2>
-            <p>Keep the product narrow at first: review the road scene, read the answers, and move to the next case.</p>
-          </div>
-          <div className="study-layout">
-            <ol className="flow-list">
-              {studyFlow.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-
-            <div className="note-panel">
-              <h3>Built from the current source material</h3>
-              <p>
-                The Bun app reads the extracted question set on the server and serves the matching road images
-                directly, so learning mode uses the same underlying material as the homepage preview.
-              </p>
-            </div>
-          </div>
-        </section>
+    <div className="page-fade-in">
+      <header className="navbar">
+        <a href="/" className="brand">ROAD READY</a>
+      </header>
+      <main className="hero">
+        <div className="hero-badge">
+          <span className="badge-dot"></span>
+          Premium Mock Exam Environment
+        </div>
+        <h1 className="hero-title">Master the Road</h1>
+        <p className="hero-subtitle">Elevate your preparation with an immersive visual learning experience designed for speed and clarity.</p>
+        
+        <div className="glass-panel quick-start">
+          <p className="stats">{data.totalQuestions} Questions. 1 Straight Route.</p>
+          <form action="/learning" method="get" className="start-form">
+            <input 
+              name="question" 
+              type="number" 
+              defaultValue={data.sampleQuestion.question_number} 
+              placeholder="Question #" 
+              className="glass-input"
+            />
+            <button type="submit" className="btn-primary" style={{ flexShrink: 0 }}>Ignite Route</button>
+          </form>
+        </div>
       </main>
     </div>
   );
 }
 
 function LearningPage({ data }: { data: LearningPageData }) {
-  const { correctAnswerCount, imagePath, nextQuestionNumber, position, previousQuestionNumber, question, totalQuestions } = data;
-  const correctLabels = question.answers
-    .filter((answer) => question.correct_answers.includes(answer.index))
-    .map((answer) => answer.label)
-    .join(", ");
+  const { question, imagePath, position, totalQuestions, previousQuestionNumber, nextQuestionNumber } = data;
+  const progressPercent = ((position / totalQuestions) * 100).toFixed(1);
 
   return (
-    <div className="page-shell">
-      <SiteHeader />
-
-      <main className="content learning-content">
-        <section className="section-block learning-overview">
-          <div className="section-heading">
-            <h1 className="learning-title">Learning mode</h1>
-            <p>Move through the question bank in order and compare every option against the road scene.</p>
+    <div className="page-fade-in layout-learning">
+      <header className="navbar glass-navbar">
+        <a href="/" className="brand">ROAD READY</a>
+        <div className="nav-actions">
+          <div className="progress">
+            <div className="progress-header">
+              <span className="progress-text">Question {position} of {totalQuestions}</span>
+              <span className="progress-percent">{progressPercent}%</span>
+            </div>
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: `${progressPercent}%` }}></div>
+            </div>
           </div>
-          <dl className="summary-strip learning-summary">
-            <div>
-              <dt>Position</dt>
-              <dd>
-                {position} / {totalQuestions}
-              </dd>
-            </div>
-            <div>
-              <dt>Question</dt>
-              <dd>{question.question_number}</dd>
-            </div>
-            <div>
-              <dt>Correct choices</dt>
-              <dd>{correctAnswerCount}</dd>
-            </div>
-          </dl>
-        </section>
+          <form action="/learning" method="get" className="jump-form">
+            <input name="question" type="number" placeholder="Jump to..." className="glass-input-small"/>
+          </form>
+        </div>
+      </header>
 
-        <article className="learning-panel">
-          <div className="preview-panel-header learning-panel-header">
-            <div>
-              <h2>Question {question.question_number}</h2>
-              <p>Correct choices: {correctLabels}</p>
-            </div>
-            <a className="button button-secondary button-inline" href="/">
-              Back to home
-            </a>
+      <main className="learning-workspace">
+        <div className="visual-panel glass-panel">
+          <div className="image-wrapper">
+             <img src={imagePath} alt={`Scenario for question ${question.question_number}`} className="scenario-image" />
+          </div>
+        </div>
+
+        <div className="interaction-panel glass-panel">
+          <div className="question-meta">QUESTION {question.question_number}</div>
+          <h2 className="question-text">{question.question}</h2>
+          
+          <div className="answers-list">
+            {question.answers.map(ans => {
+              const isCorrect = question.correct_answers.includes(ans.index);
+              return (
+                <div key={ans.index} className={`answer-card ${isCorrect ? 'answer-correct' : 'answer-neutral'}`}>
+                  <div className="answer-label">{ans.label}</div>
+                  <div className="answer-content">
+                    <p>{ans.text}</p>
+                    {isCorrect && (
+                      <span className="correct-badge">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginRight: "4px" }}>
+                          <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                        Correct Answer
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <QuestionPreview imagePath={imagePath} question={question} showCorrectAnswers />
-
-          <div className="learning-nav">
+          <div className="navigation-controls">
             {previousQuestionNumber ? (
-              <a className="button button-secondary nav-button" href={`/learning/${previousQuestionNumber}`}>
-                Previous question
-              </a>
+              <a href={`/learning/${previousQuestionNumber}`} className="btn-secondary">← Previous</a>
             ) : (
-              <span aria-disabled="true" className="button button-disabled nav-button">
-                Previous question
-              </span>
+              <span className="btn-secondary disabled">← Previous</span>
             )}
-
+            
             {nextQuestionNumber ? (
-              <a className="button button-primary nav-button" href={`/learning/${nextQuestionNumber}`}>
-                Next question
-              </a>
+              <a href={`/learning/${nextQuestionNumber}`} className="btn-primary next">Next Question →</a>
             ) : (
-              <span aria-disabled="true" className="button button-disabled nav-button">
-                Next question
-              </span>
+              <span className="btn-primary next disabled">Finish</span>
             )}
           </div>
-        </article>
+        </div>
       </main>
     </div>
   );
 }
 
 export function App({ page }: AppProps) {
-  const isLearningPage = page.kind === "learning";
-  const title = isLearningPage ? `Road Ready | Learning Mode` : "Road Ready";
-  const description = isLearningPage
-    ? "Step through driver's license exam questions with correct answers visible for guided review."
-    : "Practice driver's license exam questions with illustrated road scenarios and focused study sessions.";
+  const title = page.kind === "learning" ? `Road Ready | Question ${page.data.question.question_number}` : "Road Ready | Mock ExamPrep";
+  const description =
+    page.kind === "learning"
+      ? "Step through driver's license exam questions with beautiful visual learning tools."
+      : "Start your immersive visually-driven driver's license exam preparation.";
 
   return (
     <Document description={description} title={title}>

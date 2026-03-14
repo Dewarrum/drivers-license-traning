@@ -40,7 +40,13 @@ const server = Bun.serve({
     }
 
     if (url.pathname === "/learning") {
-      return Response.redirect(new URL(`/learning/${getFirstQuestionNumber()}`, request.url), 302);
+      const requestedQuestion = Number(url.searchParams.get("question"));
+      const questionNumber =
+        Number.isFinite(requestedQuestion) && getLearningPageData(requestedQuestion)
+          ? requestedQuestion
+          : getFirstQuestionNumber();
+
+      return Response.redirect(new URL(`/learning/${questionNumber}`, request.url), 302);
     }
 
     const learningMatch = url.pathname.match(/^\/learning\/(\d+)$/);
