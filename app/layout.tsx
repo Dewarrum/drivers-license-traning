@@ -19,9 +19,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${bodyFont.variable} ${headingFont.variable}`}>
-        <div className="app-container">{children}</div>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${bodyFont.variable} ${headingFont.variable} min-h-screen bg-[#f5f6f8] text-slate-900 antialiased [font-family:var(--font-body),sans-serif]`}
+      >
+        <div className="flex min-h-screen flex-col">{children}</div>
       </body>
     </html>
   );

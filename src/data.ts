@@ -35,7 +35,10 @@ export type LearningPageData = {
 
 const dataPath = path.join(process.cwd(), "drivers-license-exam-questions.images.json");
 function normalizeCorrectAnswerText(answerText: string) {
-  return answerText.replace(/class="highligh"/gi, 'class="answer-memory-highlight"');
+  return answerText.replace(
+    /class="highligh"/gi,
+    'class="rounded bg-emerald-100 px-1 py-px font-semibold text-emerald-900"'
+  );
 }
 
 const getQuestions = cache(async () => {
