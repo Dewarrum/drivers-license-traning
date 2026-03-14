@@ -1,0 +1,7 @@
+.git
+.next
+.vercel
+node_modules
+tsconfig.tsbuildinfo
+drivers-license-exam-questions.pdf
+extract_questions.py
